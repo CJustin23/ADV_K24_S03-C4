@@ -35,16 +35,18 @@ function weeklyReport(tasks, now) {
   ].join('\n');
 }
 const line = t => `- ${t.title} · ${t.owner ?? 'Chưa giao'} · ${dm(t.due)}`;
+const none = ['- Không có việc nào'];
 // Báo cáo riêng của một người: việc quá hạn và việc sắp đến hạn của người đó.
 function personalReport(tasks, now, name) {
   const g = groupByOwner(tasks, now)[name];
   if (!g) return `Không có ai tên ${name} trong nhóm`;
+  const soon = upcoming(tasks, now, 3).filter(t => t.owner === name);
   return [
     `Báo cáo tuần của ${name} đến ${now.toLocaleDateString('vi-VN')}`,
     `Quá hạn: ${g.late.length}`,
-    ...g.late.map(line),
+    ...(g.late.length ? g.late.map(line) : none),
     'Sắp đến hạn (thứ Bảy – thứ Hai):',
-    ...upcoming(tasks, now, 3).filter(t => t.owner === name).map(line),
+    ...(soon.length ? soon.map(line) : none),
   ].join('\n');
 }
 module.exports = { weeklyReport, personalReport, overdueByOwner, upcoming, groupByOwner };
